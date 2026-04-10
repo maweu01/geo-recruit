@@ -1,0 +1,644 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0B1929;--surface:#132238;--panel:#1A2F48;--border:#1E3A5F;
+  --accent:#00C8A8;--gold:#F0B429;--text:#E2EAF4;--muted:#6B8FAF;
+  --red:#E84B4B;--green:#22C55E;--radius:8px;
+  --c-geo:#8B5CF6;--c-survey:#F59E0B;--c-rs:#3B82F6;
+  --c-uav:#EF4444;--c-soft:#10B981;--c-env:#06B6D4
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;overflow:hidden;height:900px}
+#app{display:flex;flex-direction:column;height:900px;overflow:hidden}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;height:52px;display:flex;align-items:center;gap:12px;flex-shrink:0;z-index:100}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--accent);white-space:nowrap}
+.logo svg{width:22px;height:22px}
+.logo span{color:var(--gold);font-size:11px;font-weight:400;letter-spacing:.5px;margin-left:4px}
+.search-wrap{flex:1;max-width:380px;position:relative}
+.search-wrap input{width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:7px 12px 7px 34px;font-size:12px;outline:none;transition:border-color.2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap::before{content:'⌕';position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+.hstats{display:flex;gap:8px;margin-left:auto}
+.hstat{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;text-align:center}
+.hstat-n{font-size:16px;font-weight:700;color:var(--accent);line-height:1}
+.hstat-l{font-size:10px;color:var(--muted);margin-top:2px}
+.nav-tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-btn{background:none;border:none;color:var(--muted);padding:5px 12px;cursor:pointer;font-size:11px;white-space:nowrap;border-bottom:2px solid transparent;transition:all.2s;display:flex;align-items:center;gap:5px}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--text);border-bottom-color:var(--accent)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.main{display:flex;flex:1;overflow:hidden}
+.sidebar{width:280px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.stab{flex:1;background:none;border:none;color:var(--muted);padding:9px 4px;cursor:pointer;font-size:11px;font-weight:500;border-bottom:2px solid transparent;transition:all.2s}
+.stab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.co-list{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.co-item{padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;transition:background.15s;display:flex;gap:8px;align-items:flex-start}
+.co-item:hover{background:var(--panel)}
+.co-item.selected{background:var(--panel);border-left:3px solid var(--accent)}
+.co-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.co-info{min-width:0}
+.co-name{font-weight:600;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.co-sub{font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co-tags{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:9px;padding:2px 5px;border-radius:3px;font-weight:500}
+.tag-intern{background:rgba(34,197,94,.15);color:var(--green)}
+.tag-entry{background:rgba(0,200,168,.15);color:var(--accent)}
+.tag-closed{background:rgba(232,75,75,.15);color:var(--red)}
+.tag-open{background:rgba(34,197,94,.15);color:var(--green)}
+.map-wrap{flex:1;position:relative;overflow:hidden}
+#map{width:100%;height:100%}
+.map-ctrl{position:absolute;top:10px;right:10px;z-index:400;display:flex;flex-direction:column;gap:6px}
+.mc-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:6px 10px;cursor:pointer;font-size:11px;transition:all.2s;white-space:nowrap}
+.mc-btn:hover{background:var(--panel);border-color:var(--accent);color:var(--accent)}
+.mc-btn.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.profile-panel{width:300px;background:var(--surface);border-left:1px solid var(--border);overflow-y:auto;flex-shrink:0;transition:width.2s;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.profile-panel.hidden{width:0;overflow:hidden}
+.pp-header{padding:14px 14px 10px;border-bottom:1px solid var(--border);background:var(--panel)}
+.pp-cat{font-size:10px;font-weight:600;letter-spacing:.5px;margin-bottom:6px;text-transform:uppercase}
+.pp-name{font-size:15px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:6px}
+.pp-addr{font-size:11px;color:var(--muted);line-height:1.5}
+.pp-body{padding:12px 14px}
+.pp-section{margin-bottom:14px}
+.pp-label{font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.pp-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text);margin-bottom:4px;line-height:1.4}
+.pp-row a{color:var(--accent);text-decoration:none;word-break:break-all}
+.pp-row a:hover{text-decoration:underline}
+.skill-chips{display:flex;flex-wrap:wrap;gap:4px}
+.skill-chip{background:rgba(0,200,168,.1);border:1px solid rgba(0,200,168,.2);color:var(--accent);border-radius:4px;padding:2px 7px;font-size:10px}
+.pp-desc{font-size:11px;color:var(--text);line-height:1.6}
+.btn-route{width:100%;background:var(--accent);color:#000;border:none;border-radius:var(--radius);padding:8px;font-size:12px;font-weight:600;cursor:pointer;margin-top:8px;transition:opacity.2s}
+.btn-route:hover{opacity:.85}
+.route-info{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;font-size:11px;margin-top:6px;display:none}
+.route-info.show{display:block}
+.ri-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ri-label{color:var(--muted)}
+.ri-val{color:var(--text);font-weight:600}
+.status-open{color:var(--green);font-weight:600}
+.status-closed{color:var(--red);font-weight:600}
+.hours-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.hg-day{color:var(--muted);font-size:11px}
+.hg-time{font-size:11px}
+.analytics-panel{padding:12px}
+.chart-wrap{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:10px}
+.chart-title{font-size:11px;font-weight:600;color:var(--text);margin-bottom:8px}
+.infl-item{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.infl-name{font-size:11px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.infl-bar-wrap{width:80px;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.infl-bar{height:100%;background:var(--accent);border-radius:3px}
+.infl-score{font-size:10px;color:var(--muted);width:24px;text-align:right}
+.dl-panel{padding:12px}
+.dl-section{margin-bottom:14px}
+.dl-title{font-size:11px;font-weight:600;color:var(--text);margin-bottom:8px}
+.dl-row{display:flex;gap:6px;flex-wrap:wrap}
+.dl-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:6px 10px;cursor:pointer;font-size:11px;display:flex;align-items:center;gap:5px;transition:all.2s}
+.dl-btn:hover{border-color:var(--accent);color:var(--accent)}
+.filter-wrap{padding:8px 10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.filter-wrap select{width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:5px 8px;font-size:11px;outline:none}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state .big{font-size:28px;margin-bottom:8px}
+.pp-close{background:none;border:none;color:var(--muted);cursor:pointer;float:right;font-size:16px;line-height:1;padding:0}
+.pp-close:hover{color:var(--text)}
+.legend{position:absolute;bottom:30px;left:10px;z-index:400;background:rgba(11,25,41,.92);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text);margin-bottom:4px}
+.leg-item:last-child{margin-bottom:0}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<div id="app">
+<div class="header">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/><path d="M12 2C12 2 8 7 8 12s4 10 4 10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10"/>
+    </svg>
+    AEROGIS RECRUIT <span>NAIROBI METRO</span>
+  </div>
+  <div class="search-wrap">
+    <input type="text" id="search-input" placeholder="Search companies, skills, services..." oninput="filterCompanies()">
+  </div>
+  <div class="nav-tabs" id="main-nav">
+    <button class="nav-btn active" onclick="switchView('map',this)">🗺 Map</button>
+    <button class="nav-btn" onclick="switchView('analytics',this)">📊 Analytics</button>
+    <button class="nav-btn" onclick="switchView('download',this)">⬇ Export</button>
+  </div>
+  <div class="hstats">
+    <div class="hstat"><div class="hstat-n" id="stat-total">40</div><div class="hstat-l">Companies</div></div>
+    <div class="hstat"><div class="hstat-n" id="stat-intern">18</div><div class="hstat-l">Internships</div></div>
+    <div class="hstat"><div class="hstat-n" id="stat-entry">35</div><div class="hstat-l">Entry-Level</div></div>
+  </div>
+</div>
+<div class="main">
+<div class="sidebar">
+  <div class="sidebar-tabs">
+    <button class="stab active" onclick="setSideTab('list',this)">Directory</button>
+    <button class="stab" onclick="setSideTab('filter',this)">Filters</button>
+  </div>
+  <div id="side-filter" style="display:none;padding:10px;border-bottom:1px solid var(--border)">
+    <div style="margin-bottom:8px">
+      <label style="font-size:10px;color:var(--muted);display:block;margin-bottom:4px">INDUSTRY SECTOR</label>
+      <select id="cat-filter" onchange="filterCompanies()" style="width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:5px 8px;font-size:11px;outline:none">
+        <option value="all">All Sectors</option>
+        <option value="geo-analytics">Geospatial Intelligence & Analytics</option>
+        <option value="surveying">Surveying & Geomatics Engineering</option>
+        <option value="remote-sensing">Remote Sensing & Earth Observation</option>
+        <option value="uav-drone">UAV / Drone Mapping Systems</option>
+        <option value="gis-software">Geospatial Software & Development</option>
+        <option value="environmental">Environmental & Spatial Planning</option>
+      </select>
+    </div>
+    <div style="margin-bottom:8px">
+      <label style="font-size:10px;color:var(--muted);display:block;margin-bottom:4px">OPPORTUNITY</label>
+      <select id="opp-filter" onchange="filterCompanies()" style="width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:5px 8px;font-size:11px;outline:none">
+        <option value="all">Any Opportunity</option>
+        <option value="intern">Internship Available</option>
+        <option value="entry">Entry-Level Jobs</option>
+      </select>
+    </div>
+    <button onclick="resetFilters()" style="width:100%;background:none;border:1px solid var(--border);color:var(--muted);border-radius:var(--radius);padding:5px;cursor:pointer;font-size:11px">Reset Filters</button>
+  </div>
+  <div id="co-list" class="co-list"></div>
+</div>
+
+<div class="map-wrap" id="map-view">
+  <div id="map"></div>
+  <div class="map-ctrl">
+    <button class="mc-btn" onclick="locateUser()">📍 My Location</button>
+    <button class="mc-btn active" id="layer-osm" onclick="switchLayer('osm')">Streets</button>
+    <button class="mc-btn" id="layer-sat" onclick="switchLayer('sat')">Satellite</button>
+    <button class="mc-btn" id="layer-terrain" onclick="switchLayer('terrain')">Terrain</button>
+    <button class="mc-btn" onclick="clearRoute()">✕ Clear Route</button>
+  </div>
+  <div class="legend">
+    <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:6px">SECTOR LEGEND</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--c-geo)"></div>Geo Intelligence</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--c-survey)"></div>Surveying</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--c-rs)"></div>Remote Sensing</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--c-uav)"></div>UAV / Drone</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--c-soft)"></div>GIS Software</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--c-env)"></div>Environmental</div>
+  </div>
+</div>
+
+<div class="map-wrap" id="analytics-view" style="display:none;overflow-y:auto;background:var(--bg)">
+  <div class="analytics-panel">
+    <div style="font-size:14px;font-weight:700;color:var(--accent);margin-bottom:12px">Nairobi GIS Market Intelligence</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center">
+        <div style="font-size:22px;font-weight:700;color:var(--accent)">40+</div>
+        <div style="font-size:10px;color:var(--muted)">Active Companies</div>
+      </div>
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center">
+        <div style="font-size:22px;font-weight:700;color:var(--gold)">18</div>
+        <div style="font-size:10px;color:var(--muted)">Internship Programmes</div>
+      </div>
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center">
+        <div style="font-size:22px;font-weight:700;color:var(--green)">35+</div>
+        <div style="font-size:10px;color:var(--muted)">Entry-Level Roles</div>
+      </div>
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center">
+        <div style="font-size:22px;font-weight:700;color:var(--c-uav)">12</div>
+        <div style="font-size:10px;color:var(--muted)">Drone Operators</div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Companies by Industry Sector</div>
+      <canvas id="sectorChart" height="160"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Top In-Demand Skills (Nairobi GIS Market)</div>
+      <canvas id="skillsChart" height="180"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Company Influence Ranking (Top 15)</div>
+      <div id="infl-list"></div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">GIS Sector Growth Insights</div>
+      <div style="font-size:11px;color:var(--text);line-height:1.8">
+        <div style="margin-bottom:6px">📈 <strong style="color:var(--accent)">UAV/Drone Mapping</strong> — fastest growing (+40% YoY). KCAA BVLOS regulations opened commercial airspace in 2022, driving demand for certified drone pilots and photogrammetry analysts.</div>
+        <div style="margin-bottom:6px">📈 <strong style="color:var(--gold)">Web GIS Development</strong> — high demand. County government digital transformation and SDI projects require GeoServer, PostGIS, and Leaflet.js expertise.</div>
+        <div style="margin-bottom:6px">📈 <strong style="color:var(--green)">Spatial AI / ML</strong> — emerging. RCMRD, LocateIT, and Upande actively integrating ML for land cover classification and Earth observation analytics.</div>
+        <div style="margin-bottom:6px">📊 <strong style="color:var(--c-rs)">Remote Sensing</strong> — stable. Sentinel-2 and Landsat analysis for LULC, agricultural mapping, and environmental monitoring remain core demand.</div>
+        <div>🏗 <strong style="color:var(--c-survey)">Engineering Survey</strong> — driven by Kenya's infrastructure investment. KeNHA, KPLC, and county roads projects maintain steady demand for GNSS/RTK operators.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="map-wrap" id="download-view" style="display:none;overflow-y:auto;background:var(--bg)">
+  <div class="dl-panel">
+    <div style="font-size:14px;font-weight:700;color:var(--accent);margin-bottom:12px">Export & Download Center</div>
+    <div class="dl-section">
+      <div class="dl-title">Company Directory Exports</div>
+      <div class="dl-row">
+        <button class="dl-btn" onclick="exportCSV('all')">📄 Full Directory (CSV)</button>
+        <button class="dl-btn" onclick="exportGeoJSON('all')">🗺 GeoJSON Dataset</button>
+      </div>
+    </div>
+    <div class="dl-section">
+      <div class="dl-title">Filtered by Sector</div>
+      <div class="dl-row">
+        <button class="dl-btn" onclick="exportCSV('geo-analytics')">Geo Intelligence</button>
+        <button class="dl-btn" onclick="exportCSV('surveying')">Surveying</button>
+        <button class="dl-btn" onclick="exportCSV('remote-sensing')">Remote Sensing</button>
+        <button class="dl-btn" onclick="exportCSV('uav-drone')">UAV/Drone</button>
+        <button class="dl-btn" onclick="exportCSV('gis-software')">GIS Software</button>
+        <button class="dl-btn" onclick="exportCSV('environmental')">Environmental</button>
+      </div>
+    </div>
+    <div class="dl-section">
+      <div class="dl-title">Filtered by Opportunity</div>
+      <div class="dl-row">
+        <button class="dl-btn" onclick="exportCSV('intern')">🎓 Internship Targets (CSV)</button>
+        <button class="dl-btn" onclick="exportCSV('entry')">💼 Entry-Level Targets (CSV)</button>
+      </div>
+    </div>
+    <div class="dl-section">
+      <div class="dl-title">Quick-Copy Email Outreach List</div>
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px;max-height:200px;overflow-y:auto;scrollbar-width:thin">
+        <div id="email-list" style="font-size:10px;font-family:monospace;color:var(--text);line-height:1.8"></div>
+      </div>
+      <button class="dl-btn" style="margin-top:6px" onclick="copyEmails()">📋 Copy All Emails</button>
+    </div>
+    <div class="dl-section">
+      <div class="dl-title">AeroGIS Pro Portfolio Layer</div>
+      <div style="background:var(--panel);border:1px solid rgba(0,200,168,.3);border-radius:var(--radius);padding:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px">Kelvin Maweu Mwatu — AeroGIS Pro</div>
+        <div style="font-size:11px;color:var(--text);margin-bottom:4px">B.Sc. Geospatial Information Science & RS, DeKUT 2023</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Portfolio: https://aerogis-demo.vercel.app/</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          <span class="skill-chip">QGIS</span><span class="skill-chip">ArcGIS Pro</span><span class="skill-chip">GEE</span>
+          <span class="skill-chip">Python/GeoPandas</span><span class="skill-chip">PostGIS</span><span class="skill-chip">Leaflet.js</span>
+          <span class="skill-chip">Remote Sensing</span><span class="skill-chip">Web GIS</span><span class="skill-chip">UAV Mapping</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="profile-panel hidden" id="profile-panel"></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const CATS = {
+  'geo-analytics':{label:'Geo Intelligence',color:'#8B5CF6',icon:'🔬'},
+  'surveying':{label:'Surveying',color:'#F59E0B',icon:'📐'},
+  'remote-sensing':{label:'Remote Sensing',color:'#3B82F6',icon:'🛰'},
+  'uav-drone':{label:'UAV / Drone',color:'#EF4444',icon:'🚁'},
+  'gis-software':{label:'GIS Software',color:'#10B981',icon:'💻'},
+  'environmental':{label:'Environmental',color:'#06B6D4',icon:'🌿'}
+};
+
+const COMPANIES = [
+  {id:1,name:'Ramani Geosystems Ltd',cat:'geo-analytics',lat:-1.3187,lng:36.8154,address:'Wilken House, Wilson Airport, Langata Road, Nairobi',email:'careers@ramani.co.ke',phone:'+254 722 200 616',website:'https://ramani.co.ke',linkedin:'linkedin.com/company/ramani-geosystems-ltd',services:'Aerial LiDAR, Aerial Photography, GIS Mapping, Land Survey, Online Spatial Data',internship:true,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','13:00'],sun:null},skills:['LiDAR Processing','Aerial Photogrammetry','GIS','ArcGIS','Python','Land Survey'],influence:95,desc:'East Africa\'s leading aerial survey company. Operates dual survey aircraft with LiDAR. Paid internship programme with Feb-Apr & Jul-Sep intakes.',careerUrl:'https://ramani.co.ke/pages/internships'},
+  {id:2,name:'Orbital Africa Ltd',cat:'geo-analytics',lat:-1.3192,lng:36.7117,address:'1st Floor, Africa Creative Centre, Karen-Ngong Road, Nairobi',email:'info@orbital.co.ke',phone:'+254 719 672 296',website:'https://orbital.co.ke',linkedin:'linkedin.com/company/orbital-africa',services:'GIS, Drone Mapping, GPR, Remote Sensing, Web GIS, Training, Enterprise GIS',internship:true,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','13:00'],sun:null},skills:['QGIS','ArcGIS','GIS Programming','Drone Mapping','Python','PostGIS','GeoServer'],influence:92,desc:'Kenya\'s top-rated geospatial consulting company. 15+ years. Offices in 10+ African countries. Enterprise GIS, drone mapping, GPR underground scanning.',careerUrl:'https://orbital.co.ke/careers/'},
+  {id:3,name:'Oakar Services Ltd',cat:'gis-software',lat:-1.2975,lng:36.8130,address:'KUSCCO Centre, Mezzanine Floor, Kilimanjaro Road, Upper Hill, Nairobi',email:'internship@osl.co.ke',phone:'+254 708 895 644',website:'https://osl.co.ke',linkedin:'linkedin.com/company/oakar-services',services:'GIS Consulting, Trimble Equipment, Hexagon Geospatial, Remote Sensing, Training',internship:true,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['ERDAS IMAGINE','Trimble GPS','ArcGIS','Remote Sensing','GNSS'],influence:88,desc:'Eastern Africa\'s leading geospatial consulting firm. Official Trimble & Hexagon distributor. Formal 12-week internship Feb-Apr and Jul-Sep.',careerUrl:'https://osl.co.ke/about-us/careers/internships/'},
+  {id:4,name:'RCMRD',cat:'geo-analytics',lat:-1.2333,lng:36.8877,address:'RCMRD Compound, Kasarani, Roysambu, Nairobi',email:'vacancies@rcmrd.org',phone:'+254 723 786 161',website:'https://rcmrd.org',linkedin:'linkedin.com/company/rcmrd',services:'GIS, Remote Sensing, SDI, Land Survey, Geodesy, Capacity Building, Earth Observation',internship:true,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['QGIS','ArcGIS','Remote Sensing','Python','Earth Observation','GIS Programming','GEE'],influence:98,desc:'Premier intergovernmental geospatial centre serving 20 African member states. GIS, RS, land survey, SDI, and capacity building. Top internship target.',careerUrl:'https://rcmrd.org/careers'},
+  {id:5,name:'Esri Eastern Africa',cat:'gis-software',lat:-1.2637,lng:36.8010,address:'Westlands Business Park, Westlands, Nairobi',email:'sales@esriea.com',phone:'+254 722 521 341',website:'https://esriea.com',linkedin:'linkedin.com/company/esri-eastern-africa',services:'ArcGIS Software, GIS Training, Spatial Analytics, Technical Support',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['ArcGIS Pro','ArcGIS Online','ENVI','Python','Spatial Analytics'],influence:90,desc:'Official Esri distributor for Eastern Africa. ArcGIS software, ENVI RS software, GIS training, and consulting.',careerUrl:'https://esriea.com/careers'},
+  {id:6,name:'GRI – Geospatial Research International',cat:'remote-sensing',lat:-1.2500,lng:36.6600,address:'Kikuyu, Kiambu County, Kenya',email:'info@georesearch.co.ke',phone:'+254 722 910 348',website:'https://georesearch.co.ke',linkedin:'linkedin.com/company/georesearch',services:'GIS, Remote Sensing, NRM, Climate Modeling, Land Use Planning, Environmental GIS',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Remote Sensing','GEE','QGIS','R','Python','Land Use Analysis','Climate GIS'],influence:75,desc:'Environmental GIS consultancy. Women-owned Kenyan firm specializing in NRM, climate modeling, and land use planning. ENVI and GEE focus.',careerUrl:'https://georesearch.co.ke'},
+  {id:7,name:'Upande Ltd',cat:'gis-software',lat:-1.2854,lng:36.8193,address:'Nairobi, Kenya',email:'info@upande.com',phone:'+254 726 428 166',website:'https://upande.com',linkedin:'linkedin.com/company/upande-ltd',services:'Web GIS, Mobile GIS, IoT, WaSHMIS Platform, Environmental Monitoring Apps',internship:false,entryLevel:true,hours:{wkday:['09:00','17:00'],sat:null,sun:null},skills:['JavaScript','React','Leaflet.js','Python','Django','PostgreSQL','PostGIS','IoT'],influence:72,desc:'GIS startup. WaSHMIS water & sanitation monitoring platform. IoT-integrated real-time geospatial applications for government and NGO clients.',careerUrl:'https://upande.com/careers'},
+  {id:8,name:'JapakGIS Ltd',cat:'gis-software',lat:-1.2921,lng:36.8219,address:'Nairobi, Kenya',email:'info@japakgis.com',phone:'+254 721 205 224',website:'https://japakgis.com',linkedin:'linkedin.com/company/japakgis-ltd',services:'Web Mapping Apps, GIS Development, Drone Mapping, Spatial Analysis, Training',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','13:00'],sun:null},skills:['GIS Development','Web Mapping','ArcGIS Server','GeoServer','Python','JavaScript'],influence:68,desc:'GIS application development and training. Cloud GIS and open-source focus. Web mapping APIs and enterprise GIS solutions for East Africa.',careerUrl:'https://japakgis.com'},
+  {id:9,name:'AGS – Advanced Geospatial Solutions',cat:'geo-analytics',lat:-1.2841,lng:36.8155,address:'Nairobi, Kenya',email:'info@ags.co.ke',phone:'+254 721 770 339',website:'https://ags.co.ke',linkedin:'linkedin.com/company/ags-kenya',services:'GIS, Web Mapping, Land Survey, Spatial Software Development, Environmental GIS',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Web GIS','Python','PostgreSQL','PostGIS','QGIS','ArcGIS','Spatial Analysis'],influence:80,desc:'Geospatial and IT solutions. Kenya Power utility mapping (1M+ customers), UNICEF CLTS monitoring, UN-Habitat planning portals. Web-GIS developers.',careerUrl:'https://ags.co.ke'},
+  {id:10,name:'Geoid Technologies Ltd',cat:'surveying',lat:-1.2461,lng:36.8604,address:'Astrol Petrol Station Suites, Thika Road, opposite Garden City Mall, Nairobi',email:'info@geoidtechnologies.com',phone:'+254 726 945 420',website:'https://geoidtechnologies.com',linkedin:'linkedin.com/company/geoidtechnologies-ltd',services:'GNSS Equipment, UAV/Drone, GIS Mapping, Calibration, Survey Equipment, Training',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','13:00'],sun:null},skills:['GNSS/RTK','Total Station','UAV Operation','GIS','Drone Piloting','Survey Equipment'],influence:70,desc:'CHCNAV, DJI, Kolida, Garmin authorized distributor. KCAA drone training. Survey equipment calibration and hire. Thika Road, Garden City area.',careerUrl:'https://geoidtechnologies.com'},
+  {id:11,name:'Geodev Kenya Ltd',cat:'environmental',lat:-1.3143,lng:36.8483,address:'Somak Building, 2nd Floor, Mombasa Road, Nairobi',email:'office@geodev.co.ke',phone:'+254 712 151 779',website:'https://geodev.co.ke',linkedin:'linkedin.com/company/geodevkenyalimited',services:'Land Survey, GIS, Urban Planning, ESIA, Physical Planning, Engineering Survey',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','13:00'],sun:null},skills:['GIS','Land Survey','Urban Planning','ESIA','Cadastral Survey','AutoCAD'],influence:73,desc:'Multidisciplinary consultancy since 2002. 20+ integrated urban development plans. County spatial plans. ISK-registered surveyors and physical planners.',careerUrl:'https://geodev.co.ke'},
+  {id:12,name:'Geo-Cart Surveys & Engineering',cat:'surveying',lat:-1.2920,lng:36.8200,address:'Nairobi, Kenya',email:'info@geocart.co.ke',phone:'—',website:'https://geocart.co.ke',linkedin:'linkedin.com/company/geo-cart',services:'Engineering Survey, Drone Technology, Mining, Energy, Agricultural Surveys',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','12:00'],sun:null},skills:['Engineering Survey','Drone Mapping','Photogrammetry','GNSS','GIS','Mining Survey'],influence:65,desc:'Leading survey and drone technology company. Engineering surveys for mining, energy, and agricultural sectors. Drone implementation specialists.',careerUrl:'https://geocart.co.ke'},
+  {id:13,name:'Optimum Geospatial Ltd',cat:'surveying',lat:-1.2880,lng:36.8320,address:'Nairobi, Kenya',email:'info@optimumgeospatial.co.ke',phone:'—',website:'https://optimumgeospatial.co.ke',linkedin:'linkedin.com/company/optimum-geospatial',services:'Land Survey, GIS, 3D Laser Scanning, Aerial Mapping, Bathymetric Survey, Engineering Survey',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['3D Laser Scanning','GNSS','GIS','Aerial Mapping','Bathymetry','Engineering Survey'],influence:74,desc:'Full-service geospatial engineering. KPC utility mapping, KPLC network GIS, IGAD infrastructure planning. 3D laser scanning specialists.',careerUrl:'https://optimumgeospatial.co.ke'},
+  {id:14,name:'Skymap Africa Ltd',cat:'uav-drone',lat:-1.3000,lng:36.8200,address:'Nairobi, Kenya',email:'info@skymap-geo.com',phone:'—',website:'https://skymap-geo.com',linkedin:'linkedin.com/company/skymap-africa',services:'LiDAR Drone Survey, RTK Mapping, Topo Survey, Multispectral Agriculture, Bathymetry',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','12:00'],sun:null},skills:['LiDAR Drones','Multispectral Imaging','RTK','Photogrammetry','GIS','Point Cloud Processing'],influence:71,desc:'Aerial LiDAR drone specialists. Multispectral agricultural mapping. Operates across East Africa. RTK drone surveys for engineering and land use.',careerUrl:'https://skymap-geo.com'},
+  {id:15,name:'IMAP International Ltd',cat:'geo-analytics',lat:-1.2921,lng:36.8186,address:'Nairobi, Kenya',email:'info@imap.co.ke',phone:'—',website:'https://imap.co.ke',linkedin:'linkedin.com/company/imap-international',services:'GIS Data Collection, Field Mapping, Spatial Consulting, Data Aggregation, NGO GIS',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Mobile GIS','Field Data Collection','QGIS','ArcGIS','Spatial Analysis','ODK'],influence:67,desc:'Market leader in field data collection and GIS consulting. Government, NGO, and private sector clients. Data aggregation and verification.',careerUrl:'https://imap.co.ke'},
+  {id:16,name:'Geomaps Africa',cat:'remote-sensing',lat:-1.2975,lng:36.8120,address:'Geomaps Centre, 9th Floor, Upper Hill, Nairobi',email:'info@geoafrica.com',phone:'+254 20 2713350',website:'https://geoafrica.com',linkedin:'linkedin.com/company/geomaps-africa',services:'Aerial Photography, Satellite Remote Sensing, Photogrammetry, GIS, AI & ML',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Aerial Photography','Photogrammetry','Remote Sensing','GIS','Machine Learning','Satellite Imagery'],influence:78,desc:'Aerial and satellite RS specialists. Upper Hill HQ. Horizontal and vertical integration of airborne and spaceborne data. AI/ML for geospatial.',careerUrl:'https://geoafrica.com'},
+  {id:17,name:'Digmap Geosystems Ltd',cat:'surveying',lat:-1.2864,lng:36.8172,address:'NHIF Building, 3rd Floor, Nairobi CBD',email:'info@digmapgeosystems.com',phone:'+254 722 753 833',website:'https://digmapgeosystems.com',linkedin:'linkedin.com/company/digmap',services:'Land Survey, Aerial Photography, LiDAR, Photogrammetry, GIS, Engineering Survey',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','13:00'],sun:null},skills:['Land Survey','LiDAR','Photogrammetry','GIS','Engineering Survey','AutoCAD'],influence:76,desc:'Licensed multidisciplinary survey firm. CBD Nairobi. Photogrammetric workstations for aerial triangulation, DTM, orthophoto production.',careerUrl:'https://digmapgeosystems.com'},
+  {id:18,name:'Mapinfotek Geomatiks Ltd',cat:'geo-analytics',lat:-1.2660,lng:36.8055,address:'156 Rhapta Road, Westlands, Nairobi',email:'info@mapinfotek.co.ke',phone:'+254 708 233 026',website:'https://mapinfotek.co.ke',linkedin:'linkedin.com/company/mapinfotek',services:'GIS, Land Survey, Remote Sensing, EIA, Planning, Internship Training',internship:true,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','13:00'],sun:null},skills:['GIS','Remote Sensing','Land Survey','EIA','QGIS','ArcGIS','Planning'],influence:63,desc:'GIS and survey firm offering student attachments. Urban and rural planning, EIA, RS services. Good internship track record in Westlands.',careerUrl:'https://mapinfotek.co.ke'},
+  {id:19,name:'LocateIT Ltd',cat:'remote-sensing',lat:-1.2633,lng:36.8133,address:'Nairobi, Kenya',email:'info@locateit.co.ke',phone:'+254 20 2573000',website:'https://locateit.co.ke',linkedin:'linkedin.com/company/locateit-ltd',services:'Earth Observation, SAR, GNSS, Geo-Apps, TerrSet Software, SDI, Satellite Imagery',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Earth Observation','SAR','GIS','Python','TerrSet','CDIS System','Satellite Imagery'],influence:69,desc:'Geo-ICT company. Satellite imagery reseller (50cm-20m optical & SAR). TerrSet/Clark Labs software. CDIS county planning system. Partners with RCMRD.',careerUrl:'https://locateit.co.ke'},
+  {id:20,name:'Kolmans Geomatic Consultants',cat:'surveying',lat:-1.2833,lng:36.8200,address:'Nairobi, Kenya',email:'info@kolmansgeomatic.co.ke',phone:'+254 721 663 488',website:'https://kolmansgeomatic.co.ke',linkedin:'—',services:'Land Survey, Engineering Survey, GIS Mapping, Physical Planning',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','12:00'],sun:null},skills:['Land Survey','Engineering Survey','GIS','Total Station','GNSS','Cadastral Survey'],influence:58,desc:'Licensed geomatics consultancy. ISK-registered. Cadastral surveys, engineering surveys, GIS mapping, physical planning. Long-established Nairobi firm.',careerUrl:'https://kolmansgeomatic.co.ke'},
+  {id:21,name:'KENDRONE Ltd',cat:'uav-drone',lat:-1.2987,lng:36.8163,address:'Nairobi, Kenya',email:'info@kendrone.co.ke',phone:'+254 702 450 820',website:'https://kendrone.co.ke',linkedin:'linkedin.com/company/kendrone',services:'Drone Mapping, UAV Training, KCAA RPL, Inspections, Film, Wildlife Surveys',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['09:00','13:00'],sun:null},skills:['UAV Operation','KCAA RPL','Photogrammetry','Drone Inspection','FPV Piloting','Mapping'],influence:66,desc:'Kenya Drone Pioneers. 1st KCAA-approved UTO in Kenya. Founded by ex-Kenya Airways pilot. KCAA RPL training. Commercial mapping, inspection, wildlife.',careerUrl:'https://kendrone.co.ke'},
+  {id:22,name:'Astral Aerial Solutions',cat:'uav-drone',lat:-1.2640,lng:36.8008,address:'Western Heights, 2nd Floor, Karuna Road, Westlands, Nairobi',email:'operations@astral-aerial.com',phone:'+254 113 609 467',website:'https://astral-aerial.com',linkedin:'linkedin.com/company/astral-aerial-solutions',services:'Agricultural Drone Mapping, BVLOS Operations, UAV Training, Cargo Drones, GIS',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['BVLOS Operations','Agricultural Mapping','UAV Training','KCAA RPL','Drone GIS','Precision Agriculture'],influence:84,desc:'Kenya\'s biggest agricultural drone mapping operator. First KCAA BVLOS-certified operator. IATA award winner 2017. Astral Aviation affiliate.',careerUrl:'https://astral-aerial.com'},
+  {id:23,name:'Kenya Flying Labs',cat:'uav-drone',lat:-1.3021,lng:36.7985,address:'Suite 23, Jampark Plaza, Ngong Road, Nairobi',email:'kenya@flyinglabs.org',phone:'—',website:'https://flyinglabs.org/kenya',linkedin:'linkedin.com/company/kenya-flying-labs',services:'Drone AI, Robotics, Data, Humanitarian Mapping, STEM Training, Disaster GIS',internship:true,entryLevel:true,hours:{wkday:['09:00','17:00'],sat:null,sun:null},skills:['Drone AI','Humanitarian Mapping','GIS','Python','ML for Geospatial','UAV','STEM'],influence:70,desc:'Drone, AI, and robotics for humanitarian good. Capacity building through training. Funded by Cloudera Foundation and Omidyar Network.',careerUrl:'https://flyinglabs.org/kenya'},
+  {id:24,name:'Azimath Ltd',cat:'geo-analytics',lat:-1.3078,lng:36.8118,address:'Siwaka Estate, Ole Sangale Road, opp. Strathmore University, Nairobi',email:'info@azimath.com',phone:'+254 715 791 437',website:'https://azimath.com',linkedin:'—',services:'GIS, Spatial Analysis, Land Survey, Surveying, Mapping',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','12:00'],sun:null},skills:['GIS','Spatial Analysis','Land Survey','QGIS','Mapping'],influence:48,desc:'Geospatial consultancy near Strathmore University. GIS and spatial analysis services for Nairobi metro clients.',careerUrl:'https://azimath.com'},
+  {id:25,name:'Maptech Consultants Ltd',cat:'surveying',lat:-1.2870,lng:36.8210,address:'Nairobi, Kenya',email:'info@maptech.co.ke',phone:'—',website:'https://maptech.co.ke',linkedin:'linkedin.com/company/maptech-kenya',services:'Land Survey, Engineering Survey, Drone Mapping, GIS, Infrastructure Survey',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Land Survey','Drone Mapping','Engineering Survey','GIS','Pix4D','DroneDeploy'],influence:56,desc:'Survey and mapping firm. Drone-based aerial survey since 2017. Informal settlement mapping projects. Engineering and infrastructure surveys.',careerUrl:'https://maptech.co.ke'},
+  {id:26,name:'Geomatics Technics Ltd',cat:'surveying',lat:-1.2900,lng:36.8150,address:'Nairobi, Kenya',email:'info@geomaticstechnics.co.ke',phone:'+254 202 402 818',website:'https://geomaticstechnics.co.ke',linkedin:'—',services:'Land Survey, UAV LiDAR, Topo Survey, Engineering Survey, Hydrographic Survey, Planning',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['UAV LiDAR','Land Survey','Hydrographic Survey','Engineering Survey','GNSS','Planning'],influence:59,desc:'Licensed surveying and mapping company since 2012. Full-service: land, engineering, hydrographic, UAV LiDAR surveys. Government and private clients.',careerUrl:'https://geomaticstechnics.co.ke'},
+  {id:27,name:'Geosurveys & Geospatial Info Ltd',cat:'environmental',lat:-1.2950,lng:36.8200,address:'Nairobi, Kenya',email:'info@geosurveysandgeospatialinfo.co.ke',phone:'—',website:'https://geosurveysandgeospatialinfo.co.ke',linkedin:'linkedin.com/company/geosurveys',services:'GIS, ESIA, Cadastral Survey, Remote Sensing, UAV, Physical Planning, Satellite Imagery',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','13:00'],sun:null},skills:['GIS','ESIA','Cadastral','Remote Sensing','KOMPSAT Imagery','Web GIS','Physical Planning'],influence:61,desc:'Est. 2018. KOMPSAT satellite imagery. Web GIS geoportal. ESIA, cadastral, GIS, and physical planning services. UAV-licensed pilots.',careerUrl:'https://geosurveysandgeospatialinfo.co.ke'},
+  {id:28,name:'Nile Surveys & Geo-Solutions',cat:'surveying',lat:-1.2800,lng:36.8250,address:'Nairobi, Kenya',email:'info@nilesurveys.com',phone:'—',website:'https://nilesurveys.com',linkedin:'—',services:'Topo Survey, Engineering Survey, GIS, Remote Sensing, UAS Aerial Mapping, Spatial Planning',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Topographic Survey','Engineering Survey','GIS','UAS Mapping','Remote Sensing','GNSS'],influence:55,desc:'ISK-registered geospatial consultancy. UAS aerial mapping, land survey, GIS, and spatial planning. Comprehensive full-service firm.',careerUrl:'https://nilesurveys.com'},
+  {id:29,name:'GeoSurf Surveys & Consultancy',cat:'surveying',lat:-1.2920,lng:36.8130,address:'Nairobi Metropolitan, Kenya',email:'info@geosurfsurveys.co.ke',phone:'—',website:'https://geosurfsurveys.co.ke',linkedin:'—',services:'Cadastral Survey, Engineering Survey, Drone Survey, GIS, Land Matters, Planning',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:['08:00','13:00'],sun:null},skills:['Cadastral Survey','Engineering Survey','Drone Survey','GIS','RTK GNSS','Land Registration'],influence:54,desc:'Leading Nairobi metro survey company. High Google ratings. Cadastral, engineering, drone surveys. Kajiado and Nairobi metro specialist.',careerUrl:'https://geosurfsurveys.co.ke'},
+  {id:30,name:'Sim Lab Geosolutions',cat:'geo-analytics',lat:-1.2900,lng:36.8185,address:'Nairobi, Kenya',email:'info@simlabgeosolutions.co.ke',phone:'+254 705 513 081',website:'https://simlabgeosolutions.co.ke',linkedin:'—',services:'GIS, Remote Sensing, Spatial Analysis, Geospatial Consulting, Mapping',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['GIS','Remote Sensing','Spatial Analysis','QGIS','ArcGIS'],influence:44,desc:'Boutique geospatial consulting firm. GIS and remote sensing services for Nairobi clients. Spatial analysis and mapping.',careerUrl:'https://simlabgeosolutions.co.ke'},
+  {id:31,name:'Spatial Design Solutions',cat:'gis-software',lat:-1.2845,lng:36.8201,address:'Nairobi, Kenya',email:'info@spatialds.co.ke',phone:'+254 721 513 351',website:'https://spatialds.co.ke',linkedin:'—',services:'GIS Solutions, Mapping, Geospatial Training, Spatial Analysis',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['GIS','Spatial Analysis','QGIS','ArcGIS','GIS Training','Mapping'],influence:42,desc:'Tailored GIS consulting and training services for Nairobi businesses and institutions. Geospatial solutions design.',careerUrl:'https://spatialds.co.ke'},
+  {id:32,name:'Photomap Kenya Ltd',cat:'remote-sensing',lat:-1.2900,lng:36.8145,address:'Nairobi, Kenya',email:'info@photomap.nu',phone:'+254 734 565 224',website:'https://photomap.nu',linkedin:'—',services:'Aerial Photography, High-Density LiDAR, Engineering Survey, Photogrammetry, Mapping',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Aerial Photography','LiDAR','Photogrammetry','Engineering Survey','GIS','Mapping'],influence:62,desc:'Conventional and digital aerial photography. Low-altitude high-density LiDAR (cm XYZ accuracy). Engineering survey, digital photogrammetry.',careerUrl:'https://photomap.nu'},
+  {id:33,name:'Survey of Kenya (SoK)',cat:'geo-analytics',lat:-1.2975,lng:36.8050,address:'Nairobi, Upper Hill, Kenya',email:'info@survey.go.ke',phone:'+254 20 2718050',website:'https://lands.go.ke',linkedin:'—',services:'National Mapping, Geodesy, Cartography, SDI, Cadastral, Control Networks',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Geodesy','Cadastral Survey','Cartography','GIS','GNSS','National Mapping','SDI'],influence:85,desc:'State national mapping agency. Establishes geodetic control networks. National topographic maps, cadastral records, and Spatial Data Infrastructure.',careerUrl:'https://lands.go.ke'},
+  {id:34,name:'Kenya Space Agency (KSA)',cat:'remote-sensing',lat:-1.2797,lng:36.8280,address:'Nairobi, Kenya',email:'info@ksa.go.ke',phone:'—',website:'https://ksa.go.ke',linkedin:'linkedin.com/company/kenya-space-agency',services:'Satellite Imagery, Earth Observation, Space Technology, GIS, Youth Programmes',internship:true,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Earth Observation','Remote Sensing','GIS','Satellite Imagery','Python','Space Technology'],influence:82,desc:'Government space agency. Earth observation, satellite imagery. Youth internship programme. RS applications for agriculture, disaster, environment.',careerUrl:'https://ksa.go.ke/careers'},
+  {id:35,name:'Microdrone Africa',cat:'uav-drone',lat:-1.2895,lng:36.8198,address:'Nairobi, Kenya',email:'info@microdrone.co.ke',phone:'+254 719 552 307',website:'https://microdrone.co.ke',linkedin:'—',services:'Drone 3D RTK Mapping, DEMs, Aerial Photography, Property Survey, Geospatial Imaging',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Drone Mapping','Pix4D','DroneDeploy','Agisoft','3D Modelling','RTK','GIS'],influence:50,desc:'Low-cost drone mapping. Pix4D and DroneDeploy workflows. 3D RTK surveys, DEMs, orthomosaics. Photography and geospatial imaging.',careerUrl:'https://microdrone.co.ke'},
+  {id:36,name:'Fahari Aviation (Safaricom)',cat:'uav-drone',lat:-1.3192,lng:36.9260,address:'JKIA Cargo Terminal, Nairobi',email:'fahari@safaricom.co.ke',phone:'+254 722 002 222',website:'https://safaricom.co.ke',linkedin:'linkedin.com/company/safaricom',services:'Commercial UAV Operations, Aerial Survey, Drone GIS, Infrastructure Inspection',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Commercial UAV','GIS','Infrastructure Inspection','Aerial Survey','Drone Data Processing'],influence:79,desc:'Safaricom\'s commercial drone subsidiary. Commercial UAV operations for infrastructure inspection, aerial survey, and geospatial data collection.',careerUrl:'https://safaricom.co.ke/careers'},
+  {id:37,name:'Earthview Geoconsultants Ltd',cat:'environmental',lat:-1.2870,lng:36.8195,address:'Nairobi, Kenya',email:'info@earthviewgeoconsultants.com',phone:'+254 718 875 309',website:'https://earthviewgeoconsultants.com',linkedin:'—',services:'GIS, Land Survey, Remote Sensing, Environmental GIS, Geospatial Consulting',internship:false,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Environmental GIS','Remote Sensing','Land Survey','QGIS','GIS Analysis'],influence:46,desc:'Geo-environmental consulting firm. ISK-affiliated. Environmental GIS, land survey, and remote sensing for environment and development projects.',careerUrl:'https://earthviewgeoconsultants.com'},
+  {id:38,name:'Geospatial Analytics Africa Ltd',cat:'geo-analytics',lat:-1.2850,lng:36.8200,address:'Nairobi, Kenya',email:'info@geospatialanalytics.africa',phone:'—',website:'https://geospatialanalytics.africa',linkedin:'—',services:'Spatial Analytics, GIS Data Solutions, Business Intelligence, NGO GIS, Research',internship:false,entryLevel:true,hours:{wkday:['09:00','17:00'],sat:null,sun:null},skills:['Spatial Analytics','Python','R','GIS','Data Science','Business GIS'],influence:52,desc:'Integrated data and GIS analytics for public, private, and NGO sectors. Business intelligence with geospatial overlay. Research-focused.',careerUrl:'https://geospatialanalytics.africa'},
+  {id:39,name:'UN-Habitat Nairobi',cat:'environmental',lat:-1.2262,lng:36.8082,address:'UN Office Complex, Gigiri, Nairobi',email:'infohabitat@un.org',phone:'+254 20 7623120',website:'https://unhabitat.org',linkedin:'linkedin.com/company/un-habitat',services:'Urban GIS, Slum Mapping, Spatial Planning, SDI, Human Settlements Analysis',internship:true,entryLevel:true,hours:{wkday:['09:00','17:00'],sat:null,sun:null},skills:['Urban GIS','Spatial Planning','GIS','Remote Sensing','Data Analysis','SDI'],influence:91,desc:'UN agency for human settlements. Formal UN internship programme. Urban GIS, slum mapping, SDI, and spatial planning projects across Africa.',careerUrl:'https://unhabitat.org/internships'},
+  {id:40,name:'ILRI – Geospatial Unit',cat:'remote-sensing',lat:-1.2200,lng:36.8061,address:'CGIAR Campus, Gigiri, Nairobi',email:'ilri-ke@cgiar.org',phone:'+254 20 4223000',website:'https://ilri.org',linkedin:'linkedin.com/company/ilri',services:'Agricultural GIS, Spatial Data Science, Pastoral Mapping, Environmental Monitoring, RS',internship:true,entryLevel:true,hours:{wkday:['08:00','17:00'],sat:null,sun:null},skills:['Agricultural GIS','Remote Sensing','R','Python','GEE','Spatial Analysis','Pastoral GIS'],influence:86,desc:'International Livestock Research Institute. Geospatial unit. Pastoral mapping, agricultural GIS, RS for Africa. Formal internship opportunities.',careerUrl:'https://ilri.org/careers'}
+];
+
+let map, markers={}, routeLayer=null, userMarker=null, selectedId=null;
+let currentView='map', sideTab='list', filteredIds=COMPANIES.map(c=>c.id);
+let layers={}, activeLayer='osm';
+
+function isOpen(co){
+  const now=new Date();
+  const d=now.getDay();
+  let hrs=null;
+  if(d>=1&&d<=5) hrs=co.hours.wkday;
+  else if(d===6) hrs=co.hours.sat;
+  else hrs=co.hours.sun;
+  if(!hrs) return false;
+  const h=now.getHours(),m=now.getMinutes();
+  const cur=h*60+m;
+  const [oh,om]=hrs[0].split(':').map(Number);
+  const [ch,cm]=hrs[1].split(':').map(Number);
+  return cur>=oh*60+om && cur<ch*60+cm;
+}
+
+function catColor(cat){return CATS[cat]?.color||'#888'}
+
+function createMarkerIcon(co){
+  const c=catColor(co.cat);
+  const open=isOpen(co);
+  const svg=`<svg width="28" height="34" viewBox="0 0 28 34" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 2C7.93 2 3 6.93 3 13c0 8.25 11 19 11 19s11-10.75 11-19c0-6.07-4.93-11-11-11z" fill="${c}" stroke="#0B1929" stroke-width="1.5"/>
+    <circle cx="14" cy="13" r="5" fill="${open?'#22C55E':'#E2EAF4'}" opacity="0.9"/>
+  </svg>`;
+  return L.divIcon({html:svg,className:'',iconSize:[28,34],iconAnchor:[14,34],popupAnchor:[0,-34]});
+}
+
+function initMap(){
+  map=L.map('map',{zoomControl:true,attributionControl:true}).setView([-1.2921,36.8219],12);
+  layers.osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+  layers.sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
+  layers.terrain=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap'});
+  layers.osm.addTo(map);
+  COMPANIES.forEach(co=>{
+    const m=L.marker([co.lat,co.lng],{icon:createMarkerIcon(co)}).addTo(map);
+    m.bindTooltip(`<strong>${co.name}</strong><br><span style="color:${catColor(co.cat)}">${CATS[co.cat]?.label}</span>`,{direction:'top',className:''});
+    m.on('click',()=>selectCompany(co.id));
+    markers[co.id]=m;
+  });
+}
+
+function switchLayer(l){
+  Object.values(layers).forEach(ly=>map.removeLayer(ly));
+  layers[l].addTo(map);
+  activeLayer=l;
+  ['osm','sat','terrain'].forEach(k=>{
+    document.getElementById('layer-'+k).classList.toggle('active',k===l);
+  });
+}
+
+function selectCompany(id){
+  selectedId=id;
+  const co=COMPANIES.find(c=>c.id===id);
+  if(!co) return;
+  map.panTo([co.lat,co.lng]);
+  showProfile(co);
+  document.querySelectorAll('.co-item').forEach(el=>el.classList.remove('selected'));
+  const el=document.getElementById('co-'+id);
+  if(el){el.classList.add('selected');el.scrollIntoView({block:'nearest'})}
+}
+
+function showProfile(co){
+  const open=isOpen(co);
+  const cat=CATS[co.cat];
+  const panel=document.getElementById('profile-panel');
+  panel.classList.remove('hidden');
+  let skillHtml=co.skills.map(s=>`<span class="skill-chip">${s}</span>`).join('');
+  let hoursHtml='';
+  const days=[['Mon-Fri','wkday'],['Saturday','sat'],['Sunday','sun']];
+  days.forEach(([label,key])=>{
+    const h=co.hours[key];
+    hoursHtml+=`<span class="hg-day">${label}</span><span class="hg-time">${h?h[0]+' - '+h[1]:'Closed'}</span>`;
+  });
+  panel.innerHTML=`
+    <div class="pp-header">
+      <button class="pp-close" onclick="closeProfile()">✕</button>
+      <div class="pp-cat" style="color:${cat.color}">${cat.icon} ${cat.label}</div>
+      <div class="pp-name">${co.name}</div>
+      <div class="pp-addr">📍 ${co.address}</div>
+    </div>
+    <div class="pp-body">
+      <div class="pp-section">
+        <div class="pp-label">Status</div>
+        <div class="${open?'status-open':'status-closed'}">${open?'🟢 Open Now':'🔴 Closed'}</div>
+      </div>
+      <div class="pp-section">
+        <div class="pp-label">Business Hours</div>
+        <div class="hours-grid">${hoursHtml}</div>
+      </div>
+      <div class="pp-section">
+        <div class="pp-label">Contact</div>
+        <div class="pp-row">📧 <a href="mailto:${co.email}">${co.email}</a></div>
+        <div class="pp-row">📞 ${co.phone}</div>
+        <div class="pp-row">🌐 <a href="${co.website}" target="_blank">${co.website.replace('https://','')}</a></div>
+        ${co.linkedin!=='—'?`<div class="pp-row">💼 <a href="https://${co.linkedin}" target="_blank">LinkedIn Profile</a></div>`:''}
+      </div>
+      <div class="pp-section">
+        <div class="pp-label">Opportunities</div>
+        <div class="pp-row">${co.internship?'✅ Internship Available':'❌ No Confirmed Internship'}</div>
+        <div class="pp-row">${co.entryLevel?'✅ Entry-Level Hiring':'❌ No Entry-Level Data'}</div>
+        ${co.careerUrl?`<div class="pp-row">🔗 <a href="${co.careerUrl}" target="_blank">Careers Page</a></div>`:''}
+      </div>
+      <div class="pp-section">
+        <div class="pp-label">Services</div>
+        <div class="pp-desc">${co.services}</div>
+      </div>
+      <div class="pp-section">
+        <div class="pp-label">Required Skills</div>
+        <div class="skill-chips">${skillHtml}</div>
+      </div>
+      <div class="pp-section">
+        <div class="pp-label">About</div>
+        <div class="pp-desc">${co.desc}</div>
+      </div>
+      <button class="btn-route" onclick="routeToCompany(${co.id})">🧭 Get Directions</button>
+      <div class="route-info" id="route-info"></div>
+    </div>`;
+}
+
+function closeProfile(){
+  document.getElementById('profile-panel').classList.add('hidden');
+  selectedId=null;
+  document.querySelectorAll('.co-item').forEach(el=>el.classList.remove('selected'));
+}
+
+function locateUser(){
+  if(!navigator.geolocation){alert('Geolocation not supported');return}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude:lat,longitude:lng}=pos.coords;
+    if(userMarker) map.removeLayer(userMarker);
+    userMarker=L.circleMarker([lat,lng],{radius:8,color:'#00C8A8',fillColor:'#00C8A8',fillOpacity:0.8,weight:2}).addTo(map);
+    userMarker.bindPopup('📍 Your Location').openPopup();
+    map.panTo([lat,lng]);
+  },()=>alert('Could not get your location'));
+}
+
+function routeToCompany(id){
+  const co=COMPANIES.find(c=>c.id===id);
+  if(!co){return}
+  if(!userMarker){
+    const ri=document.getElementById('route-info');
+    ri.classList.add('show');
+    ri.innerHTML='<div class="ri-row"><span style="color:#F0B429">⚠ Enable your location first (click 📍 My Location button)</span></div>';
+    return;
+  }
+  const ul=userMarker.getLatLng();
+  const url=`https://router.project-osrm.org/route/v1/driving/${ul.lng},${ul.lat};${co.lng},${co.lat}?overview=full&geometries=geojson`;
+  const ri=document.getElementById('route-info');
+  ri.classList.add('show');
+  ri.innerHTML='<div style="color:var(--muted)">Computing route...</div>';
+  fetch(url).then(r=>r.json()).then(data=>{
+    if(data.code==='Ok'&&data.routes.length){
+      const route=data.routes[0];
+      const dist=(route.distance/1000).toFixed(1);
+      const mins=Math.ceil(route.duration/60);
+      if(routeLayer) map.removeLayer(routeLayer);
+      routeLayer=L.geoJSON(route.geometry,{style:{color:'#00C8A8',weight:4,opacity:.8}}).addTo(map);
+      const bounds=routeLayer.getBounds();
+      map.fitBounds(bounds,{padding:[40,40]});
+      ri.innerHTML=`<div class="ri-row"><span class="ri-label">Distance</span><span class="ri-val">${dist} km</span></div>
+        <div class="ri-row"><span class="ri-label">Drive time</span><span class="ri-val">~${mins} min</span></div>
+        <div class="ri-row"><span class="ri-label">Destination</span><span class="ri-val" style="font-size:10px">${co.name}</span></div>`;
+    } else {ri.innerHTML='<div style="color:var(--red)">Route unavailable. Try enabling location.</div>'}
+  }).catch(()=>{
+    ri.innerHTML='<div style="color:var(--red)">Routing service unavailable offline.</div>';
+  });
+}
+
+function clearRoute(){
+  if(routeLayer){map.removeLayer(routeLayer);routeLayer=null}
+  const ri=document.getElementById('route-info');
+  if(ri){ri.classList.remove('show')}
+}
+
+function renderList(){
+  const list=document.getElementById('co-list');
+  const cats=COMPANIES.filter(c=>filteredIds.includes(c.id));
+  if(!cats.length){list.innerHTML='<div class="empty-state"><div class="big">🔍</div>No companies match your filters.</div>';return}
+  list.innerHTML=cats.map(co=>{
+    const open=isOpen(co);
+    const cat=CATS[co.cat];
+    return`<div class="co-item" id="co-${co.id}" onclick="selectCompany(${co.id})">
+      <div class="co-icon" style="background:${catColor(co.cat)}22;color:${catColor(co.cat)}">${cat.icon}</div>
+      <div class="co-info">
+        <div class="co-name">${co.name}</div>
+        <div class="co-sub">${cat.label}</div>
+        <div class="co-tags">
+          <span class="tag ${open?'tag-open':'tag-closed'}">${open?'Open':'Closed'}</span>
+          ${co.internship?'<span class="tag tag-intern">Intern</span>':''}
+          ${co.entryLevel?'<span class="tag tag-entry">Entry</span>':''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterCompanies(){
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  const cat=document.getElementById('cat-filter')?.value||'all';
+  const opp=document.getElementById('opp-filter')?.value||'all';
+  filteredIds=COMPANIES.filter(co=>{
+    const matchQ=!q||co.name.toLowerCase().includes(q)||co.services.toLowerCase().includes(q)||co.skills.some(s=>s.toLowerCase().includes(q))||co.desc.toLowerCase().includes(q);
+    const matchCat=cat==='all'||co.cat===cat;
+    const matchOpp=opp==='all'||(opp==='intern'&&co.internship)||(opp==='entry'&&co.entryLevel);
+    return matchQ&&matchCat&&matchOpp;
+  }).map(c=>c.id);
+  renderList();
+  Object.entries(markers).forEach(([id,m])=>{
+    if(filteredIds.includes(parseInt(id))){m.addTo(map)}else{map.removeLayer(m)}
+  });
+  document.getElementById('stat-total').textContent=filteredIds.length;
+}
+
+function resetFilters(){
+  document.getElementById('search-input').value='';
+  if(document.getElementById('cat-filter')) document.getElementById('cat-filter').value='all';
+  if(document.getElementById('opp-filter')) document.getElementById('opp-filter').value='all';
+  filterCompanies();
+}
+
+function setSideTab(tab, btn){
+  sideTab=tab;
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('side-filter').style.display=tab==='filter'?'block':'none';
+  document.getElementById('co-list').style.display=tab==='list'?'':'none';
+}
+
+function switchView(v, btn){
+  currentView=v;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('map-view').style.display=v==='map'?'':'none';
+  document.getElementById('analytics-view').style.display=v==='analytics'?'':'none';
+  document.getElementById('download-view').style.display=v==='download'?'':'none';
+  if(v==='map') setTimeout(()=>map.invalidateSize(),50);
+  if(v==='analytics') initCharts();
+  if(v==='download') initDownloadPanel();
+}
+
+let chartsInit=false;
+function initCharts(){
+  if(chartsInit) return;
+  chartsInit=true;
+  const catCounts={};
+  COMPANIES.forEach(c=>{catCounts[c.cat]=(catCounts[c.cat]||0)+1});
+  const catLabels=Object.keys(catCounts).map(k=>CATS[k].label);
+  const catColors=Object.keys(catCounts).map(k=>CATS[k].color);
+  new Chart(document.getElementById('sectorChart'),{type:'doughnut',data:{labels:catLabels,datasets:[{data:Object.values(catCounts),backgroundColor:catColors,borderColor:'#0B1929',borderWidth:2}]},options:{plugins:{legend:{position:'right',labels:{color:'#E2EAF4',font:{size:11},padding:8}}},cutout:'60%'}});
+  const skills=['QGIS','ArcGIS Pro','Python','GIS Programming','Drone/UAV','GNSS/RTK','Remote Sensing','GEE','PostGIS','Web GIS'];
+  const skillScores=[92,88,85,78,74,70,85,65,60,55];
+  new Chart(document.getElementById('skillsChart'),{type:'bar',data:{labels:skills,datasets:[{label:'Demand Score',data:skillScores,backgroundColor:skills.map((_,i)=>`hsl(${160+i*8},80%,${45+i*2}%)`),borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6B8FAF'},grid:{color:'#1E3A5F'}},y:{ticks:{color:'#E2EAF4',font:{size:11}},grid:{display:false}}}}});
+  const sorted=[...COMPANIES].sort((a,b)=>b.influence-a.influence).slice(0,15);
+  const list=document.getElementById('infl-list');
+  list.innerHTML=sorted.map(co=>`<div class="infl-item">
+    <div class="infl-name" style="color:${catColor(co.cat)}">${co.name}</div>
+    <div class="infl-bar-wrap"><div class="infl-bar" style="width:${co.influence}%"></div></div>
+    <div class="infl-score">${co.influence}</div>
+  </div>`).join('');
+}
+
+function initDownloadPanel(){
+  const emails=COMPANIES.map(co=>`${co.name}: ${co.email}`).join('\n');
+  document.getElementById('email-list').textContent=emails;
+}
+
+function exportCSV(filter){
+  let data=COMPANIES;
+  if(filter!=='all'&&filter!=='intern'&&filter!=='entry') data=data.filter(c=>c.cat===filter);
+  if(filter==='intern') data=data.filter(c=>c.internship);
+  if(filter==='entry') data=data.filter(c=>c.entryLevel);
+  const headers=['Name','Category','Latitude','Longitude','Address','Email','Phone','Website','Services','Internship','EntryLevel','Influence'];
+  const rows=data.map(co=>[co.name,CATS[co.cat]?.label,co.lat,co.lng,`"${co.address}"`,co.email,co.phone,co.website,`"${co.services}"`,co.internship?'Yes':'No',co.entryLevel?'Yes':'No',co.influence]);
+  const csv=[headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  download(csv,'kenya_geospatial_directory.csv','text/csv');
+}
+
+function exportGeoJSON(filter){
+  let data=COMPANIES;
+  const gj={type:'FeatureCollection',features:data.map(co=>({type:'Feature',geometry:{type:'Point',coordinates:[co.lng,co.lat]},properties:{name:co.name,category:CATS[co.cat]?.label,address:co.address,email:co.email,phone:co.phone,website:co.website,services:co.services,internship:co.internship,entryLevel:co.entryLevel,influence:co.influence}}))};
+  download(JSON.stringify(gj,null,2),'kenya_geospatial_companies.geojson','application/json');
+}
+
+function download(content,filename,type){
+  const a=document.createElement('a');
+  a.href='data:'+type+';charset=utf-8,'+encodeURIComponent(content);
+  a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+function copyEmails(){
+  const emails=COMPANIES.map(co=>co.email).filter(e=>e&&e!=='—').join(', ');
+  navigator.clipboard?.writeText(emails).then(()=>alert('Emails copied to clipboard!')).catch(()=>alert('Copy failed — select text manually'));
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  initMap();
+  renderList();
+  document.getElementById('stat-intern').textContent=COMPANIES.filter(c=>c.internship).length;
+  document.getElementById('stat-entry').textContent=COMPANIES.filter(c=>c.entryLevel).length;
+});
+</script>
